@@ -54,7 +54,7 @@
     "dayjs": "1.11.19",
     "styled-components": "6.4.0",
     "use-debounce": "10.0.3",
-    "uuid": "10.0.0"
+    "uuid": "14.0.0"
   },
   "peerDependencies": {
     "react": ">=16.8.6",
