@@ -155,3 +155,17 @@
 - `dayjs` and `uuid` are imported by the bundles at runtime (Datepicker,
   Select, Switcher) but were declared as `devDependencies`, so consumers
   had to install them by hand; they are now regular `dependencies`
+
+## v 0.8.0
+
+
+### Features
+
+- `<Select isMulti />` supports controlled multiple selection through
+  `activeElements`. Each change emits the full `IOption[]` in selection order (#260).
+- The closed field shows the label for one selection and `Выбрано: N` for several.
+  Selected options appear first when the dropdown opens and remain available
+  even if they disappear from `elements`.
+- Click or Enter toggles the highlighted option and keeps the search open.
+  Arrow keys and mouse movement change the highlight, Escape closes the list,
+  and the clear button removes all selections.

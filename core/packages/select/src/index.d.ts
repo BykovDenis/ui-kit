@@ -1,7 +1,11 @@
-import ISelect from '../types/iselect';
-import IOption from '../types/ioption';
-import type {FunctionComponent} from 'react';
+import type { ReactElement } from 'react';
+import type ISelect from '../types/iselect';
+import type { IMultiValueSelect, SelectProps } from '../types/iselect';
 
-declare const Select: FunctionComponent<ISelect>
-export { IOption, ISelect };
+declare function Select(props: IMultiValueSelect): ReactElement;
+declare function Select(props: ISelect): ReactElement;
+declare function Select(props: SelectProps): ReactElement;
+
+export type { ISelect, IMultiValueSelect, SelectProps };
+export type { default as IOption } from '../types/ioption';
 export default Select;

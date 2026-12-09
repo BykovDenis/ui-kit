@@ -67,7 +67,8 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
   const [activeYearNumber, setActiveYearNumber] = useState<number | null>(null);
   const [numberDayInWeek, setNumberDayInWeek] = useState<number | null>(null);
   const [countDaysIsMonth, setCountDaysIsMonth] = useState<number | null>(null);
-  const [isError, setIsError] = useState<boolean>(props?.error !== undefined ? props.error : false);
+  const [hasDateError, setHasDateError] = useState(false);
+  const isError = hasDateError || !!props.error;
   const [isMinDateError, setIsMinDateError] = useState<boolean>(false);
   const [isMaxDateError, setIsMaxDateError] = useState<boolean>(false);
   const [isErrorMessageDisplayed] = useState(
@@ -135,7 +136,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
   const onInputDelete = () => {
     if (props?.onRemove) {
       setValue(null);
-      setIsError(false);
+      setHasDateError(false);
       props?.onRemove(props.name, null);
     }
     setIsExistValue(false);
@@ -232,7 +233,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
         props.minDate ? minDate : null,
         props.maxDate ? maxDate : null
       );
-      setIsError(!validationDate.isValid);
+      setHasDateError(!validationDate.isValid);
       setValue(valueParsed);
       inputRef.current.value = valueParsed;
     }
@@ -370,10 +371,6 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
   }, []);
 
   useEffect(() => {
-    setIsError(props?.error !== undefined ? props.error : false);
-  }, [props.error]);
-
-  useEffect(() => {
     if (props.value !== value) {
       setValue(props.value);
       inputRef.current.value = props.value as string;
@@ -384,7 +381,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
     if (value) {
       setIsExistValue(true);
       if (value && value.length !== 10) {
-        setIsError(true);
+        setHasDateError(true);
         if (isOnInputChangeUsed) {
           if (props?.onChange && props.value !== value) {
             props.onChange(props.name, value, true);
@@ -399,7 +396,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
           isErrorMinDate: boolean;
           isErrorMaxDate: boolean;
         } = checkMinMaxDate(dateParsed, props.minDate ? minDate : null, props.maxDate ? maxDate : null);
-        setIsError(!validationDate.isValid);
+        setHasDateError(!validationDate.isValid);
         setIsMinDateError(validationDate.isErrorMinDate);
         setIsMaxDateError(validationDate.isErrorMaxDate);
         if (validationDate.isValid) {
@@ -417,7 +414,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
             props.onBlur(props.name, value, validationDate.isValid);
           }
         } else {
-          setIsError(true);
+          setHasDateError(true);
         }
         if (props?.onChange && props.value !== value) {
           props.onChange(props.name, value, validationDate.isValid);
@@ -425,6 +422,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
       }
     } else {
       setIsExistValue(false);
+      setHasDateError(false);
       setIsMinDateError(false);
       setIsMaxDateError(false);
       if (props?.onChange) {

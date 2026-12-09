@@ -3,15 +3,14 @@ import TableRow from "@dbykov-ui-kit/core/table-row";
 import TableCell from "@dbykov-ui-kit/core/table-cell";
 import Table from "@dbykov-ui-kit/core/table";
 import TableBody from "@dbykov-ui-kit/core/table-body";
-import { IOption } from "@dbykov-ui-kit/core/select";
 import { useState } from "react";
-// components from package library
-import Select from "@dbykov-ui-kit/core/select";
+import Select, { type IOption } from "../../../../../core/packages/select/src/index";
 
 const SelectTesting: React.FunctionComponent = () => {
   const [textValue, setTextValue] = useState<string | null>(null);
   const [numberValue, setNumberValue] = useState<number | null>(null);
   const [objectValue, setObjectValue] = useState<IOption | null>(null);
+  const [selectedClients, setSelectedClients] = useState<IOption[]>([]);
 
   const onInputTextChange = (option: IOption) => {
     setTextValue(option.value as string);
@@ -79,6 +78,21 @@ const SelectTesting: React.FunctionComponent = () => {
           </TableRow>
         </TableHead>
         <TableBody>
+          <TableRow>
+            <TableCell>
+              <Select
+                isMulti
+                id="select-clients"
+                name="clients"
+                label="ЕПК ID клиента"
+                elements={numbersElement}
+                activeElements={selectedClients}
+                onChange={setSelectedClients}
+                variant="outlined"
+              />
+            </TableCell>
+            <TableCell>Filter by multiple client IDs</TableCell>
+          </TableRow>
           <TableRow>
             <TableCell>
               <Select

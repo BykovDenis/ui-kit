@@ -3,6 +3,10 @@
   "preset": "ts-jest",
   "testEnvironment": "jsdom",
   "transform": {
+    "[/\\\\]node_modules[/\\\\]uuid[/\\\\].+\\.js$": [
+      "babel-jest",
+      { "plugins": ["@babel/plugin-transform-modules-commonjs"] }
+    ],
     "^.+\\.tsx?$": [
       "ts-jest",
       {
@@ -10,6 +14,7 @@
       }
     ]
   },
+  "transformIgnorePatterns": ["/node_modules/(?!uuid/)"],
   "moduleNameMapper": {
     "\\.(css|less|scss|sass)$": "<rootDir>/__mocks__/styleMock.js",
     "^@dbykov-ui-kit/([^/]+)$": "<rootDir>/packages/$1/src"

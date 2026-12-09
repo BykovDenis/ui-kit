@@ -26,6 +26,7 @@ export default defineConfig({
     }) as PluginOption,
   ],
   resolve: {
+    dedupe: ["react", "react-dom"],
     extensions: [
       ".ts",
       ".tsx",
