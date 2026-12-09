@@ -22,9 +22,17 @@ interface ISelect extends IInput, ILabel {
   onChange?: (option: IOption) => void;
   textAlign?: string;
   variant?: 'contained' | 'text' | 'outlined';
-  isMulti?: boolean;
+  isMulti?: false;
   isScrollingToSelected?: boolean;
   isNotVisibleIndicator?: boolean;
 }
+
+export interface IMultiValueSelect extends Omit<ISelect, 'isMulti' | 'activeElement' | 'onChange'> {
+  isMulti: true;
+  activeElements: IOption[];
+  onChange?: (options: IOption[]) => void;
+}
+
+export type SelectProps = ISelect | IMultiValueSelect;
 
 export default ISelect;
