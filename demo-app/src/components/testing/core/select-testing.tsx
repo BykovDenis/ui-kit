@@ -10,7 +10,7 @@ const SelectTesting: React.FunctionComponent = () => {
   const [textValue, setTextValue] = useState<string | null>(null);
   const [numberValue, setNumberValue] = useState<number | null>(null);
   const [objectValue, setObjectValue] = useState<IOption | null>(null);
-  const [selectedClients, setSelectedClients] = useState<IOption[]>([]);
+  const [selectedClients, setSelectedClients] = useState<IOption[] | null>(null);
 
   const onInputTextChange = (option: IOption) => {
     setTextValue(option.value as string);

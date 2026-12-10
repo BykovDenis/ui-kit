@@ -23,7 +23,7 @@ Select with `isMulti` enabled SHALL render the selection supplied in `activeElem
 #### Scenario: Options refresh or parent replaces selection
 - **WHEN** A and B are selected and the available options refresh to include only B
 - **THEN** both stay selected without a change event and A is available to inspect and remove on opening
-- **WHEN** the parent replaces the selection with an empty array
+- **WHEN** the parent replaces the selection with an empty array or null
 - **THEN** the field and all selection marks reflect the empty selection without a change event
 
 ### Requirement: Compact field and stable option order
