@@ -15,5 +15,5 @@
 ## 3. Switch the migration branch CI
 
 - [x] 3.1 Replace the demo E2E stage on the migration branch with build, serve, readiness check, Cypress and cleanup for the static catalog. Verify an unavailable story or failed assertion returns a failing result and releases the server.
-- [ ] 3.2 Exclude migration-branch builds from the publish stage. Verify a branch build completes unit tests, package builds and Storybook E2E without starting demo E2E or prompting for publication.
-- [ ] 3.3 Record the successful branch build and story reference in the migration map. Verify Select is marked partially migrated, the multi-client scenario is marked complete, and the outstanding Select scenarios are listed for subsequent changes.
+- [x] 3.2 Exclude migration-branch builds from the publish stage. Verify a branch build completes unit tests, package builds and Storybook E2E without starting demo E2E or prompting for publication.
+- [x] 3.3 Record the successful branch build and story reference in the migration map. Verify Select is marked partially migrated, the multi-client scenario is marked complete, and the outstanding Select scenarios are listed for subsequent changes.
