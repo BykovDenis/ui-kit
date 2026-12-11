@@ -1,0 +1,24 @@
+# Proposal
+
+## Why
+
+Developers can browse Select themes in Storybook, but exercising the multi-client example requires the demo application. Running the same example interactively and in Jenkins gives subsequent component migrations a working reference.
+
+## What Changes
+
+- Upgrade the core Storybook toolchain to 11.0.4 and preserve the existing catalog.
+- Add a controlled multi-client Select story and exercise it with Cypress against the static build.
+- Switch the migration branch's automated browser E2E stage to Storybook. Keep the demo application and its standalone test command available.
+- Start a compact migration map covering manual examples and browser checks. Track later groups in separate changes on the same branch.
+
+## Capabilities
+
+### New Capabilities
+
+- `component-showcase` covers browsing component examples and exercising those examples in browser E2E runs.
+
+### Modified Capabilities
+
+## Impact
+
+Affects core development dependencies, Storybook and Cypress configuration, Select stories, Jenkins and migration documentation. The existing `select-multiple-values` contract supplies the pilot's behavior. Release and retirement of the demo application belong to the completed migration.

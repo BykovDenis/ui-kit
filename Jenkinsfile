@@ -1,6 +1,5 @@
 def corePath = './core'
 def uiKitPath = './core/packages'
-def demoAppPath = './demo-app'
 def iconPath = './icon'
 def iconStylesPath = './icon/styles'
 // --prefer-offline reuses the agent's npm cache, --no-audit/--no-fund cut
@@ -27,9 +26,6 @@ pipeline {
             sh "npm i ${npmFlags}"
           }
           dir("${corePath}") {
-            sh "npm ci ${npmFlags}"
-          }
-          dir("${demoAppPath}") {
             sh "npm ci ${npmFlags}"
           }
         }
@@ -77,46 +73,33 @@ pipeline {
           dir("${corePath}") {
             sh '''
               set -e
-              # e2e must test the code from this build, not the registry:
-              # otherwise a release that changes component behavior can never
-              # pass e2e before it is published. Pack both tarballs and
-              # overlay them into demo-app (--no-save keeps the lockfile).
-              TARBALL_DIR=$(mktemp -d)
-              cd ../core/packages
-              npm pack --pack-destination "$TARBALL_DIR"
-              cd ../../icon
-              npm pack --pack-destination "$TARBALL_DIR"
-              cd ../demo-app
-              npm i --no-save --legacy-peer-deps "$TARBALL_DIR"/dbykov-ui-kit-*.tgz
-              # all builds share one agent: a fixed port would let concurrent
-              # builds run Cypress against each other's demo-app (vite silently
-              # moves to the next port when 3030 is taken). Take a free port
-              # per build and fail loudly if it gets grabbed in between.
-              DEMO_PORT=$(node -e "const s=require('net').createServer().listen(0,()=>{console.log(s.address().port);s.close()})")
-              DEMO_URL="http://localhost:$DEMO_PORT"
-              DEMO_LOG="$TARBALL_DIR/demo-app.log"
-              npm run start -- --host 0.0.0.0 --port "$DEMO_PORT" --strictPort > "$DEMO_LOG" 2>&1 &
-              DEMO_PID=$!
-              cd ../core
+              npm run build-storybook
+              # Each concurrent build must test its own catalog.
+              STORYBOOK_PORT=$(node -e "const s=require('net').createServer().listen(0,()=>{console.log(s.address().port);s.close()})")
+              STORYBOOK_URL="http://127.0.0.1:$STORYBOOK_PORT"
+              STORYBOOK_LOG=$(mktemp)
+              ./node_modules/.bin/vite preview --outDir "$PWD/storybook-static" --host 127.0.0.1 --port "$STORYBOOK_PORT" --strictPort > "$STORYBOOK_LOG" 2>&1 &
+              STORYBOOK_PID=$!
 
               cleanup() {
-                kill "$DEMO_PID" 2>/dev/null || true
-                wait "$DEMO_PID" 2>/dev/null || true
+                kill "$STORYBOOK_PID" 2>/dev/null || true
+                wait "$STORYBOOK_PID" 2>/dev/null || true
+                rm -f "$STORYBOOK_LOG"
               }
               trap cleanup EXIT
 
               i=0
-              until curl -sf "$DEMO_URL" >/dev/null; do
+              until curl -sf "$STORYBOOK_URL/index.json" >/dev/null; do
                 i=$((i + 1))
-                if [ "$i" -ge 60 ] || ! kill -0 "$DEMO_PID" 2>/dev/null; then
-                  echo "Demo app did not start on $DEMO_URL"
-                  cat "$DEMO_LOG" || true
+                if [ "$i" -ge 60 ] || ! kill -0 "$STORYBOOK_PID" 2>/dev/null; then
+                  echo "Storybook did not start on $STORYBOOK_URL"
+                  cat "$STORYBOOK_LOG" || true
                   exit 1
                 fi
                 sleep 2
               done
 
-              CYPRESS_BASE_URL="$DEMO_URL" npx cypress run --browser chromium --headless
+              CYPRESS_BASE_URL="$STORYBOOK_URL" npm run cypress:run:storybook -- --browser chromium --headless
             '''
           }
         }
@@ -124,6 +107,7 @@ pipeline {
     }
 
     stage('Publish') {
+      when { not { branch 'feature/265-storybook' } }
       steps {
         ansiColor('xterm') {
           script {

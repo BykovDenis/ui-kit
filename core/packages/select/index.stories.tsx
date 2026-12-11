@@ -818,3 +818,25 @@ export const LightTheme: Story = {
     return <SelectWrapped />;
   },
 };
+
+export const MultipleClients: Story = {
+  args: {
+    isNotClearable: false,
+    elements: [111, 121, 311, 412, 532, 156, 127, 198, 189, 231],
+  },
+  render: function MultipleClients(args) {
+    const [selected, setSelected] = useState<IOption[]>([]);
+    return (
+      <Select
+        {...args}
+        id="select-clients"
+        name="clients"
+        label="ЕПК ID клиента"
+        variant="outlined"
+        isMulti
+        activeElements={selected}
+        onChange={setSelected}
+      />
+    );
+  },
+};

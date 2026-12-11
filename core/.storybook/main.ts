@@ -1,16 +1,9 @@
-/** @type { import('@storybook/react-vite').StorybookConfig } */
-const config = {
+import type { StorybookConfig } from '@storybook/react-vite';
+
+const config: StorybookConfig = {
   stories: ['../packages/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
-  framework: {
-    name: '@storybook/react-vite',
-    options: {},
-  },
-  features: {
-    interactionsDebugger: true,
-  },
-  docs: {
-    autodocs: true,
-  },
+  framework: '@storybook/react-vite',
 };
+
 export default config;
