@@ -237,3 +237,33 @@ it('starts a fresh search when typing after Escape', async () => {
   expect(field()).toHaveValue('C');
   expect(screen.getAllByRole('option')).toEqual([row('C')]);
 });
+
+it('selects only the clicked value when two labels match', async () => {
+  const user = userEvent.setup();
+  const first = option(101, 'Иванов');
+  const second = option(202, 'Иванов');
+  const changed = jest.fn();
+  render(<Controlled elements={[first, second]} onChange={changed} />);
+
+  await user.click(field());
+  const rows = screen.getAllByRole('option', { name: 'Иванов' });
+  expect(rows).toHaveLength(2);
+  await user.click(rows[1]);
+  expect(changed).toHaveBeenLastCalledWith([second]);
+  expect(rows[0]).toHaveAttribute('aria-selected', 'false');
+  expect(rows[1]).toHaveAttribute('aria-selected', 'true');
+});
+
+it('renders one option for a repeated value using its last label', async () => {
+  const user = userEvent.setup();
+  const last = option(7, 'Б');
+  const changed = jest.fn();
+  render(<Controlled elements={[option(7, 'А'), last]} onChange={changed} />);
+
+  await user.click(field());
+  expect(screen.getAllByRole('option')).toEqual([row('Б')]);
+  await user.click(row('Б'));
+  expect(changed).toHaveBeenLastCalledWith([last]);
+  await user.click(row('Б'));
+  expect(changed).toHaveBeenLastCalledWith([]);
+});

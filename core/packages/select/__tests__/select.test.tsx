@@ -194,3 +194,78 @@ it('highlights the first filtered option so Enter picks the best match', async (
     expect.objectContaining({ label: 'List item 3', value: 'List item 3' })
   );
 });
+
+it('reflects parent replacements and resets without emitting a user change', async () => {
+  const user = userEvent.setup();
+  const options = [{ label: 'Zero', value: 0 }, { label: 'One', value: 1 }];
+  const props = getProps({ elements: options, activeElement: options[0] });
+  const view = render(<Select {...props} />);
+  const field = screen.getByRole('combobox');
+  expect(field).toHaveValue('Zero');
+
+  view.rerender(<Select {...props} activeElement={options[1]} />);
+  expect(field).toHaveValue('One');
+  await user.click(field);
+  expect(screen.getByRole('option', { name: 'One' })).toHaveAttribute('aria-selected', 'true');
+  expect(screen.getByRole('option', { name: 'Zero' })).toHaveAttribute('aria-selected', 'false');
+
+  view.rerender(<Select {...props} activeElement={null} />);
+  expect(field).toHaveValue('');
+  expect(props.onChange).not.toHaveBeenCalled();
+  expect(props.onRemove).not.toHaveBeenCalled();
+});
+
+it('distinguishes duplicate labels and preserves a zero value after filtering', async () => {
+  const user = userEvent.setup();
+  const props = getProps({
+    activeElement: null,
+    elements: [{ label: 'Other', value: 3 }, { label: 'Same', value: '0' }, { label: 'Same', value: 0 }],
+  });
+  renderSelect(props);
+  await user.type(screen.getByRole('combobox'), 'S');
+  const matches = await screen.findAllByRole('option', { name: 'Same' });
+  await user.click(matches[1]);
+  expect(props.onChange).toHaveBeenCalledTimes(1);
+  expect(props.onChange).toHaveBeenCalledWith(expect.objectContaining({ label: 'Same', value: 0 }));
+});
+
+it.each(['readOnly', 'disabled'] as const)('locks an open list when the parent enables %s', async flag => {
+  const user = userEvent.setup();
+  const props = getProps();
+  const view = render(<Select {...props} />);
+  const field = screen.getByRole('combobox');
+  await user.click(field);
+  expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+  view.rerender(<Select {...props} {...{ [flag]: true }} />);
+  expect(field).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  await user.click(screen.getByText('Select 1'));
+  expect(field).toHaveAttribute('aria-expanded', 'false');
+  view.rerender(<Select {...props} />);
+  expect(field).toHaveAttribute('aria-expanded', 'false');
+  expect(props.onChange).not.toHaveBeenCalled();
+});
+
+it.each([{ items: [] }, { items: ['Existing'] }])('cannot commit an unmatched query with creation disabled and options $items', async ({ items }) => {
+  const user = userEvent.setup();
+  const props = getProps({ activeElement: null, elements: items, isCreatable: false });
+  renderSelect(props);
+  const field = screen.getByRole('combobox');
+  await user.type(field, 'Z');
+  expect(screen.queryAllByRole('option')).toHaveLength(0);
+  expect(screen.queryByText(/Create new/)).not.toBeInTheDocument();
+  await user.keyboard('{Enter}');
+  expect(props.onChange).not.toHaveBeenCalled();
+});
+
+it('allows replacing a non-clearable selection without invoking onRemove', async () => {
+  const user = userEvent.setup();
+  const props = getProps({ isNotClearable: true });
+  const { container } = renderSelect(props);
+  expect(container.querySelector('[data-test="btn-delete-value"]')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('combobox'));
+  await user.click(screen.getByRole('option', { name: 'List item 2' }));
+  expect(screen.getByRole('combobox')).toHaveValue('List item 2');
+  expect(props.onRemove).not.toHaveBeenCalled();
+});

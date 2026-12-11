@@ -62,6 +62,7 @@ const SingleValueSelect: React.FunctionComponent<ISelect> = (props: ISelect) => 
   const [activeElement, setActiveElement] = useState<IOption | null>(activeElementParsed);
   const [isEdited, setIsEdited] = useState<boolean>(false);
   const theme = useTheme();
+  const editable = !props.disabled && !props.readOnly;
 
   // The filtered list is derived in the same render as the label, not
   // synchronized into state by a passive effect: the effect ran after paint,
@@ -100,6 +101,11 @@ const SingleValueSelect: React.FunctionComponent<ISelect> = (props: ISelect) => 
   const highlighted: number =
     highlightedIndex >= 0 && highlightedIndex < (elements?.length ?? 0) ? highlightedIndex : -1;
 
+  if (!editable && isVisibleList) {
+    setIsVisibleList(false);
+    setHighlightedIndex(-1);
+  }
+
   const listboxId: string = `${props.id}-list`;
   const getOptionId = (index: number): string => `${props.id}-option-${index}`;
 
@@ -132,7 +138,7 @@ const SingleValueSelect: React.FunctionComponent<ISelect> = (props: ISelect) => 
   };
 
   const onInputKeyDown = (evt: React.KeyboardEvent<HTMLInputElement>) => {
-    if (props?.readOnly || props?.disabled) {
+    if (!editable) {
       return;
     }
     const count: number = elements?.length ?? 0;
@@ -266,7 +272,7 @@ const SingleValueSelect: React.FunctionComponent<ISelect> = (props: ISelect) => 
   };
 
   const onLabelClick = () => {
-    setIsVisibleList(true);
+    if (editable) setIsVisibleList(true);
   };
 
   const onInputFocus = () => {

@@ -18,6 +18,8 @@ describe('Select with single selection', () => {
       cy.contains('#' + id + '-list [role="option"]', label).click();
       cy.get('#' + id).should('have.value', label);
       cy.get('output[for="' + id + '"]').should('have.text', value);
+      cy.get('#' + id).click();
+      cy.get('#' + id + '-list [aria-selected="true"]').should('have.length', 1).and('have.text', label);
     });
   }
 
@@ -94,5 +96,16 @@ describe('Select with single selection', () => {
     cy.get(list).should('be.visible');
     cy.get(input).type('{esc}').should('have.attr', 'aria-expanded', 'false');
     cy.get('output[for="select-text"]').should('have.text', 'null');
+  });
+  it('commits the filtered numeric option with Enter and keeps other fields independent', () => {
+    cy.get('#select-object').click().type('юль');
+    cy.contains('#select-object-list [role="option"]', /^Июль$/).click();
+    cy.get('#select-digits').click().type('32');
+    cy.get('#select-digits-list [role="option"]').should('have.length', 1).and('have.text', '532');
+    cy.get('#select-digits').type('{enter}');
+    cy.get('output[for="select-digits"]').should('have.text', '532');
+    cy.get('#select-object').should('have.value', 'Июль');
+    cy.get('output[for="select-object"]').should('have.text', '"6"');
+    cy.get(input).should('have.value', '');
   });
 });
