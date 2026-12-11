@@ -20,7 +20,7 @@ const row = (name: string) => screen.getByRole('option', { name });
 const clear = () => screen.queryByRole('button', { name: 'Очистить выбор' });
 
 function Controlled(settings: Partial<IMultiValueSelect>) {
-  const [selection, select] = useState(settings.activeElements ?? []);
+  const [selection, select] = useState(settings.activeElements === undefined ? props.activeElements : settings.activeElements);
   return (
     <Select
       {...props}
@@ -39,7 +39,7 @@ it('shows controlled summaries and toggles by typed value in selection order', a
   const number = option(1, 'number');
   const string = option('1', 'string');
   const changed = jest.fn();
-  render(<Controlled elements={[number, string]} onChange={changed} />);
+  render(<Controlled activeElements={null} elements={[number, string]} onChange={changed} />);
   expect(field()).toHaveValue('');
   await user.click(field());
   await user.click(row('string'));
@@ -75,15 +75,17 @@ it('retains a missing ID across refresh and allows undo until reopening', async 
   expect(screen.getAllByRole('option')).toEqual([row('C'), row('A')]);
 });
 
-it('reflects an external reset while open without emitting a change', async () => {
+it.each([[], null])('reflects an external reset to %j while open without emitting a change', async (empty) => {
   const user = userEvent.setup();
   const changed = jest.fn();
   const view = render(<Select {...props} activeElements={[a, b]} onChange={changed} />);
   await user.click(field());
-  view.rerender(<Select {...props} onChange={changed} />);
+  view.rerender(<Select {...props} activeElements={empty} onChange={changed} />);
   expect(screen.queryAllByRole('option', { selected: true })).toHaveLength(0);
   expect(clear()).toBeNull();
   expect(changed).not.toHaveBeenCalled();
+  await user.click(row('C'));
+  expect(changed).toHaveBeenCalledWith([c]);
 });
 
 it('shows a selection clear button during search only when there is a selection', async () => {

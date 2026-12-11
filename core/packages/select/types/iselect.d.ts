@@ -29,7 +29,7 @@ interface ISelect extends IInput, ILabel {
 
 export interface IMultiValueSelect extends Omit<ISelect, 'isMulti' | 'activeElement' | 'onChange'> {
   isMulti: true;
-  activeElements: IOption[];
+  activeElements: IOption[] | null;
   onChange?: (options: IOption[]) => void;
 }
 

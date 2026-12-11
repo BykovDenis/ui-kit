@@ -20,6 +20,8 @@ import SelectHeader from './select-header.styled';
 import SelectIndicator from './select-indicator.styled';
 import SelectListContainer from './select-list-container.styled';
 
+const EMPTY_SELECTION: IOption[] = [];
+
 function reconcileOpenRows(
   available: IOption[],
   selected: IOption[],
@@ -47,7 +49,7 @@ function reconcileOpenRows(
 }
 
 export default function MultiValueSelect({
-  activeElements,
+  activeElements: selection,
   elements,
   onChange,
   onRemove,
@@ -62,6 +64,7 @@ export default function MultiValueSelect({
   ...field
 }: IMultiValueSelect) {
   const { id, name, height = DEFAULT_HEIGHT, disabled, readOnly } = field;
+  const activeElements = selection ?? EMPTY_SELECTION;
   const theme = useTheme();
   const available = useMemo(() => getElementsParsed(elements, name), [elements, name]);
   const [session, setSession] = useState<ReturnType<typeof reconcileOpenRows> | null>(null);

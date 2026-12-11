@@ -169,3 +169,10 @@
 - Click or Enter toggles the highlighted option and keeps the search open.
   Arrow keys and mouse movement change the highlight, Escape closes the list,
   and the clear button removes all selections.
+
+## v 0.8.1
+
+### Bugfix
+
+- `<Select isMulti />` now accepts `activeElements={null}` for an initially
+  empty selection or a reset from the parent. Clearing the field still emits `[]`.
