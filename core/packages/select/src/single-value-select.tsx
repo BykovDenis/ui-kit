@@ -122,10 +122,10 @@ const SingleValueSelect: React.FunctionComponent<ISelect> = (props: ISelect) => 
     if (element.tagName !== BUTTON_TAG) {
       return;
     }
-    const isTypeOfValueNumber: boolean = typeof activeElement?.value === 'number';
+    const rowIndex = element.dataset.optionIndex;
     const option: IOption = {
       label: element?.dataset?.label,
-      value: isTypeOfValueNumber ? Number(element?.dataset?.value) : element?.dataset?.value,
+      value: rowIndex === undefined ? element.dataset.value : elements[Number(rowIndex)].value,
     };
     const index: number | null = element?.dataset?.index ? parseInt(element?.dataset?.index, 10) : null;
     applySelection(option, index);
@@ -374,6 +374,7 @@ const SingleValueSelect: React.FunctionComponent<ISelect> = (props: ISelect) => 
                     id={getOptionId(index)}
                     role="option"
                     aria-selected={isSelectedElement}
+                    data-option-index={index}
                     data-index={element.index}
                     data-value={element.value}
                     data-label={element.label}

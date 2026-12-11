@@ -17,3 +17,9 @@
 - [x] 3.1 Replace the demo E2E stage on the migration branch with build, serve, readiness check, Cypress and cleanup for the static catalog. Verify an unavailable story or failed assertion returns a failing result and releases the server.
 - [x] 3.2 Exclude migration-branch builds from the publish stage. Verify a branch build completes unit tests, package builds and Storybook E2E without starting demo E2E or prompting for publication.
 - [x] 3.3 Record the successful branch build and story reference in the migration map. Verify Select is marked partially migrated, the multi-client scenario is marked complete, and the outstanding Select scenarios are listed for subsequent changes.
+
+## 4. Complete Select coverage
+
+- [x] 4.1 Show controlled string, number and object inputs and both disabled fixtures in the single-selection story. Verify selection preserves label and value type.
+- [x] 4.2 Exercise all sixteen demo Select cases against the matching stories, including creation, clearing, keyboard navigation, pointer targeting, dismissal and ARIA.
+- [ ] 4.3 Verify the expanded suite in Jenkins and record its build in the migration map.

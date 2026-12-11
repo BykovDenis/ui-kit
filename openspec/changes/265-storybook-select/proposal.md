@@ -7,7 +7,7 @@ Developers can browse Select themes in Storybook, but exercising the multi-clien
 ## What Changes
 
 - Upgrade the core Storybook toolchain to 11.0.4 and preserve the existing catalog.
-- Add a controlled multi-client Select story and exercise it with Cypress against the static build.
+- Exercise both modes of Select against the static build. Show string, numeric and object inputs together, retain the two disabled examples, and cover all interactions from the demo Select suite.
 - Switch the migration branch's automated browser E2E stage to Storybook. Keep the demo application and its standalone test command available.
 - Start a compact migration map covering manual examples and browser checks. Track later groups in separate changes on the same branch.
 

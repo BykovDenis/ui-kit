@@ -819,10 +819,12 @@ export const LightTheme: Story = {
   },
 };
 
+const clientIds = [111, 121, 311, 412, 532, 156, 127, 198, 189, 231];
+
 export const MultipleClients: Story = {
   args: {
     isNotClearable: false,
-    elements: [111, 121, 311, 412, 532, 156, 127, 198, 189, 231],
+    elements: clientIds,
   },
   render: function MultipleClients(args) {
     const [selected, setSelected] = useState<IOption[]>([]);
@@ -837,6 +839,42 @@ export const MultipleClients: Story = {
         activeElements={selected}
         onChange={setSelected}
       />
+    );
+  },
+};
+
+const words = ['one', 'two', 'three', 'four', 'five', 'six', 'VNEKB', 'VNESH', 'CORVN', 'VNEKSH'];
+const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
+  .map((label, index) => ({ label, value: String(index) }));
+
+export const SingleSelection: Story = {
+  args: { isNotClearable: false, isCreatable: true },
+  render: function SingleSelection(args) {
+    const [word, setWord] = useState<IOption['value']>(null);
+    const [client, setClient] = useState<IOption['value']>(null);
+    const [month, setMonth] = useState<IOption | null>(null);
+    return (
+      <div style={{ display: 'grid', gap: 20, maxWidth: 360 }}>
+        <div>
+          <Select {...args} isMulti={false} id="select-text" name="word" label="Строки" elements={words}
+            isNotVisibleIndicator activeElement={word ?? null} onChange={option => setWord(option.value)} />
+          <output htmlFor="select-text">{JSON.stringify(word)}</output>
+        </div>
+        <div>
+          <Select {...args} isMulti={false} id="select-digits" name="client" label="Числа" elements={clientIds}
+            textAlign="right" activeElement={client ?? null} onChange={option => setClient(option.value)} />
+          <output htmlFor="select-digits">{JSON.stringify(client)}</output>
+        </div>
+        <div>
+          <Select {...args} isMulti={false} id="select-object" name="month" label="Объекты" elements={months}
+            isNotVisibleIndicator activeElement={month} onChange={setMonth} />
+          <output htmlFor="select-object">{JSON.stringify(month?.value ?? null)}</output>
+        </div>
+        <Select {...args} isMulti={false} id="select-disabled" name="disabledWord" label="Строки (disabled)"
+          elements={words} activeElement="one" disabled />
+        <Select {...args} isMulti={false} id="select-objects-disabled" name="disabledMonth" label="Объекты (disabled)"
+          elements={months} activeElement={months[6]} disabled />
+      </div>
     );
   },
 };
