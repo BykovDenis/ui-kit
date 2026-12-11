@@ -22,4 +22,4 @@
 
 - [x] 4.1 Show controlled string, number and object inputs and both disabled fixtures in the single-selection story. Verify selection preserves label and value type.
 - [x] 4.2 Exercise all sixteen demo Select cases against the matching stories, including creation, clearing, keyboard navigation, pointer targeting, dismissal and ARIA.
-- [ ] 4.3 Verify the expanded suite in Jenkins and record its build in the migration map.
+- [x] 4.3 Verify the expanded suite in Jenkins and record its build in the migration map.
