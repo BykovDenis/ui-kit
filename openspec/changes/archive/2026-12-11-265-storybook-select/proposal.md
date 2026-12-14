@@ -21,4 +21,4 @@ Developers can browse Select themes in Storybook, but exercising the multi-clien
 
 ## Impact
 
-Affects core development dependencies, Storybook and Cypress configuration, Select stories, Jenkins and migration documentation. The existing `select-multiple-values` contract supplies the pilot's behavior. Release and retirement of the demo application belong to the completed migration.
+Affects core development dependencies, Storybook and Cypress configuration, Select stories, Jenkins and migration documentation. The [Select specification](../../specs/select/spec.md#multiple-selection) defines multiple-selection behavior for the pilot. Release and retirement of the demo application belong to the completed migration.

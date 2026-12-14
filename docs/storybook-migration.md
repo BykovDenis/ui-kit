@@ -5,7 +5,7 @@ The baseline on feature/265-storybook has 47 named stories in 24 component files
 | Public components or examples | Demo routes | Demo Cypress specs (under core/cypress/e2e) | Migration status |
 | --- | --- | --- | --- |
 | Select | /select | select | Complete · 17/17 Cypress scenarios passed in Jenkins |
-| Input, TextField | /input, /textfield | input, text-field | Pending |
+| Input, TextField | /input, /textfield | input, text-field | Static Storybook verified locally · Input 24/24, TextField 18/18 · Jenkins pending |
 | Datepicker, MultiSelect, Switcher | /datepicker, /multi-select, /switcher | datepicker, multiselect, switcher | Pending |
 | Checkbox, Radio, Tabs, Tab | /checkbox-e2e, /radio-e2e, /tabs-e2e | checkbox, radio, tabs | Pending |
 | FileUploader, Popup | /file-uploader-e2e, /popup-e2e, /popup, /popup-event-accordion | file-uploader-e2e, popup-e2e | Pending |
@@ -23,5 +23,5 @@ Styles is the shared theme package. Public children such as ListItem and Input a
 
 ## Run the suites independently
 
-- Storybook: from `core`, run `npm run storybook`. In another terminal in `core`, run `npm run cypress:run:storybook`. To exercise a static build, run `npm run build-storybook`, serve `storybook-static` and set `CYPRESS_BASE_URL` to that server.
+- From `core`, start Storybook with `npm run storybook`. In a second terminal in `core`, use `npm run cypress:open:storybook` to choose a browser and a spec, or `npm run cypress:run:storybook` for a headless run. To exercise a static build, run `npm run build-storybook`, serve `storybook-static` and set `CYPRESS_BASE_URL` to that server.
 - Demo: from `demo-app`, run `npm start`. From `core`, run `npm run cypress:run`, or add `-- --spec cypress/e2e/select.cy.tsx` for the original Select suite.

@@ -24,13 +24,14 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
     // passes this prop dynamically (it depends on the filtered list length)
     const isNotRunDebounce: boolean = props?.isNotRunDebounce !== undefined ? props.isNotRunDebounce : false;
     const [isFocus, setIsFocus] = useState(false);
+    const [showGroupedValue, setShowGroupedValue] = useState(false);
     const [isChanging, setIsChanging] = useState(false);
     const inputRef: any = useRef() as React.MutableRefObject<HTMLInputElement>;
 
     const theme: ITheme = useTheme();
 
-    const cb = (evt: any) => {
-      const value = props.inputRef ? props.inputRef?.current?.value : inputRef?.current?.value;
+    const commitEdit = (evt: React.ChangeEvent<HTMLInputElement>, value: string) => {
+      const element: HTMLInputElement = evt.target;
       if (isNotEmptyString(value)) {
         let valueParsed = parseValue(props.type, value, props.regExp, props.mask);
         if (props.type === 'number') {
@@ -45,30 +46,28 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
             }
           }
         }
-        if (props.inputRef && props.inputRef?.current?.value !== valueParsed) {
-          props.inputRef.current.value = valueParsed?.toString();
-        } else {
-          if (inputRef?.current) {
-            inputRef.current.value = valueParsed;
-          }
+        if (element.value !== String(valueParsed)) {
+          element.value = String(valueParsed);
+          setInputValue(valueParsed);
         }
         if (props?.onChange) {
           props.onChange(evt, props.name, valueParsed);
         }
       } else {
-        if (inputRef.current?.value !== undefined) {
-          inputRef.current.value = '';
-        }
         if (props?.onChange) {
           props.onChange(evt, props.name, value);
         }
       }
       setIsChanging(false);
-      // setIsRunDebounce(false);
     };
 
+    const onInputChangeDebounced = useDebouncedCallback(
+      commitEdit, props.delayDebounce ?? theme.components?.Input?.delayDebounce ?? DELAY_DEBOUNCE
+    );
 
     useEffect(() => {
+      onInputChangeDebounced.cancel();
+      setIsChanging(false);
       let valueParsed: number | string = parseValue(props.type, props.value, props.regExp, props.mask);
       if (props.type === 'number') {
         if (props?.min !== undefined && props?.min !== null) {
@@ -93,31 +92,23 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
       }
     }, [isChanging]);
 
-    const onInput = (evt: React.ChangeEvent<HTMLInputElement>) => {
-      if (props?.onInput) {
-        props.onInput(evt);
-      }
-    };
-
-    const onInputChangeDebounced = useDebouncedCallback(
-      (evt: React.ChangeEvent<HTMLInputElement>) => {
-        cb(evt);
-      },
-      isNotRunDebounce ? 0 : props.delayDebounce ?? theme.components?.Input?.delayDebounce ?? DELAY_DEBOUNCE
-    );
-
     const onInputChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
-      const element: any = evt?.target;
-      let value: string = element.value;
+      const element = evt.target;
+      const value = element.value;
       const valueParsed: string | number = parseValue(props.type, value, props.regExp, props.mask);
       setInputValue(valueParsed);
       setIsChanging(true);
-      if (props?.onInput) {
-        onInput(evt);
+      props.onInput?.(evt);
+      if (isNotRunDebounce) {
+        onInputChangeDebounced.cancel();
+        commitEdit(evt, element.value);
+      } else {
+        onInputChangeDebounced(evt, element.value);
       }
     };
 
     const onInputDelete = (evt: React.MouseEvent<HTMLButtonElement>) => {
+      onInputChangeDebounced.cancel();
       setInputValue('');
       setIsChanging(false);
       if (props?.onRemove) {
@@ -127,15 +118,7 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
 
     const onInputFocus = (evt?: any) => {
       setIsFocus(true);
-      const ref = props?.inputRef || inputRef;
-      if (ref?.current && inputValue !== null && props?.isSeparateNumberFormat) {
-        const inputElement = ref?.current;
-        if (inputElement) {
-          let inputValueParsed: string = inputValue?.toString()?.replaceAll(' ', '') ?? '';
-          inputElement.value = inputValueParsed;
-          setInputValue(inputValueParsed);
-        }
-      }
+      setShowGroupedValue(false);
       if (props?.onFocus) {
         props?.onFocus(evt);
       }
@@ -143,14 +126,7 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
 
     const onInputBlur = (evt: any) => {
       setIsFocus(false);
-      const inputValueParsed: string = inputValue?.toString() || '';
-      if (props?.isSeparateNumberFormat && isNotEmptyString(inputValueParsed)) {
-        setInputValue(
-          parseFloat(inputValue as string)
-            ?.toLocaleString('ru-RU')
-            ?.replace(',', '.')
-        );
-      }
+      setShowGroupedValue(true);
       if (props?.onBlur) {
         props.onBlur(evt);
       }
@@ -180,7 +156,12 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
 
     const ReactInput: React.FunctionComponent = (props: any) => <input {...props} />;
 
-    const value: string | number = inputValue !== undefined && inputValue !== null ? inputValue : '';
+    const rawValue = inputValue ?? '';
+    let value = rawValue;
+    if (props.isSeparateNumberFormat && rawValue !== '' && (isFocus || showGroupedValue)) {
+      const digits = String(rawValue).replaceAll('\u00a0', '');
+      value = isFocus ? digits : parseFloat(digits).toLocaleString('ru-RU').replace(',', '.');
+    }
     const borderColor: string = props?.error
       ? theme?.palette?.secondary?.lighter
       : props?.borderColor || theme?.mainOutlinedColor;
@@ -221,10 +202,7 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
             fontSize={props?.fontSize ?? theme?.baseFontSize}
             fontFamily={theme?.fontFamily}
             textAlign={props?.textAlign || TEXT_ALIGN_RIGHT}
-            onChange={(evt: React.ChangeEvent<HTMLInputElement>) => {
-              onInputChange(evt);
-              onInputChangeDebounced(evt);
-            }}
+            onChange={onInputChange}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
             borderColor={props?.isFocused ? props.focusColor || focusColor : borderColor}
@@ -236,7 +214,8 @@ const Input: ForwardRefExoticComponent<IInput & RefAttributes<HTMLInputElement>>
             ref={refCombined}
             autoComplete="off"
             padding={props?.padding || paddingCalculated}
-            disabled={props?.disabled || props?.readOnly}
+            disabled={props.disabled}
+            readOnly={props.readOnly}
           />
           {props?.variant !== TYPE_TEXT && (
             <InputUnderline
