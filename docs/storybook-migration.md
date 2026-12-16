@@ -5,7 +5,7 @@ The baseline on feature/265-storybook has 47 named stories in 24 component files
 | Public components or examples | Demo routes | Demo Cypress specs (under core/cypress/e2e) | Migration status |
 | --- | --- | --- | --- |
 | Select | /select | select | Complete · 17/17 Cypress scenarios passed in Jenkins |
-| Input, TextField | /input, /textfield | input, text-field | Static Storybook verified locally · Input 24/24, TextField 18/18 · Jenkins pending |
+| Input, TextField | /input, /textfield | input, text-field | Complete · Input 24/24, TextField 18/18 in the interactive runner and [Jenkins build #4](http://localhost:8080/job/UI%20Kit/job/feature%252F265-storybook/4/console) |
 | Datepicker, MultiSelect, Switcher | /datepicker, /multi-select, /switcher | datepicker, multiselect, switcher | Pending |
 | Checkbox, Radio, Tabs, Tab | /checkbox-e2e, /radio-e2e, /tabs-e2e | checkbox, radio, tabs | Pending |
 | FileUploader, Popup | /file-uploader-e2e, /popup-e2e, /popup, /popup-event-accordion | file-uploader-e2e, popup-e2e | Pending |

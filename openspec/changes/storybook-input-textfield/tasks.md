@@ -12,8 +12,10 @@
 
 ## 3. Integration
 
-- [ ] 3.1 From core, run `npm run cypress:open:storybook`, select each new spec and observe the edits in the runner. Verify existing local Cypress demo commands still target their own suite.
-- [ ] 3.2 Verify the migration branch Jenkins run builds the static catalog and passes the full Storybook Cypress suite including Select and both new specs. Record the build and results before archive.
+- [x] 3.1 From core, run `npm run cypress:open:storybook`, select each new spec and observe the edits in the runner. Verify existing local Cypress demo commands still target their own suite.
+- [x] 3.2 Verify the migration branch Jenkins run builds the static catalog and passes the full Storybook Cypress suite including Select and both new specs. Record the build and results before archive.
+
+On 2026-12-15 both specs passed after selection in the interactive Electron runner (Input 24/24, TextField 18/18). The demo scripts still use the default Cypress configuration on port 3030. [Jenkins build #4](http://localhost:8080/job/UI%20Kit/job/feature%252F265-storybook/4/console) verified commit `f3d0102` with 60/60 Storybook checks across five specs and finished successfully.
 
 ## Workflow follow-up
 
