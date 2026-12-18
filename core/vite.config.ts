@@ -6,10 +6,9 @@ import { visualizer } from 'rollup-plugin-visualizer';
 
 // https://vitejs.dev/config/
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
-const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+const dirname = import.meta.dirname;
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
@@ -24,7 +23,7 @@ export default defineConfig({
   plugins: [react(), visualizer({
     template: 'treemap',
     // or sunburst
-    open: true,
+    open: false,
     gzipSize: false,
     brotliSize: true,
     filename: 'analize.html'
@@ -32,7 +31,6 @@ export default defineConfig({
   resolve: {
     extensions: ['.ts', '.tsx', '.js', '.d.ts', '.jsx', '.scss', '.css', '.json', '.svg', '.png'],
     alias: [
-      { find: 'storybook/internal/theming', replacement: '@storybook/theming' },
       // resolve cross-package imports to workspace sources
       { find: /^@dbykov-ui-kit\/([^/]+)$/, replacement: path.resolve(dirname, 'packages') + '/$1/src' },
     ],
@@ -61,7 +59,7 @@ export default defineConfig({
             browser: 'chromium'
           }]
         },
-        setupFiles: ['.storybook/vitest.setup.ts']
+        setupFiles: [path.join(dirname, '.storybook/vitest.setup.ts')]
       }
     }]
   }

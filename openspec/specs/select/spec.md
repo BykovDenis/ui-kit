@@ -1,8 +1,12 @@
-# select-multiple-values Specification
+# Select Specification
 
 ## Purpose
 
-Let users inspect and edit several selected values within a compact searchable Select field.
+Define how users select, inspect and clear options in the Select component.
+
+## Multiple selection
+
+With `isMulti` enabled, the requirements from **Controlled selection** through **Clear selection** apply.
 
 ## Requirements
 
@@ -92,3 +96,25 @@ The clear control SHALL appear only for a nonempty selection when clearing is en
 - **WHEN** the user activates the clear control while searching with A and B selected
 - **THEN** the optional onRemove callback receives the field name and null, followed by onChange receiving an empty array
 - **AND** the dropdown closes and the cleared field shows its empty state once the parent applies the change
+
+### Requirement: Single selection preserves option values
+With single selection, Select SHALL accept strings, numbers and labeled options. Selecting an existing option by pointer or keyboard SHALL display its label and pass its original value and type to onChange.
+
+#### Scenario: Select a filtered option
+- **WHEN** a user selects the matching option after filtering a list of strings or numbers
+- **THEN** selecting the string `three` returns the string `three`, and selecting the number `532` returns the number `532`.
+
+#### Scenario: Select an object by its label
+- **WHEN** a user selects the option with label `Июль` and value `"6"`
+- **THEN** the field displays `Июль` and onChange receives an option with the string value `"6"`.
+
+#### Scenario: Parent replaces or clears the selection
+- **WHEN** the parent supplies a different activeElement or clears it
+- **THEN** the field reflects the supplied selection without emitting onChange or onRemove.
+
+### Requirement: Single selection respects editing restrictions
+A disabled or read-only single Select SHALL keep its dropdown closed, including when the parent enables the restriction while the dropdown is open.
+
+#### Scenario: Lock the field
+- **WHEN** an open single Select becomes disabled or read-only
+- **THEN** the list closes and activation of the field or its label cannot reopen it while the restriction applies.

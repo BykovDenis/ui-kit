@@ -1,3 +1,4 @@
+import FieldExample, { CommonFieldExamples } from '../../.storybook/examples/field-example';
 import type { Meta, StoryObj } from '@storybook/react';
 import React, { useState } from 'react';
 
@@ -133,4 +134,16 @@ export const LightTheme: Story = {
     };
     return <InputWrapper />;
   },
+};
+
+export const Interactive: Story = {
+  render: () => (
+    <>
+      <CommonFieldExamples field={Input} />
+      <FieldExample field={Input} name="digits" title="Digits only" regExp={/[^0-9_]/gi} />
+      <FieldExample field={Input} name="trim" title="Trim spaces" regExp={/^\s+|\s+$/gi} />
+      <FieldExample field={Input} name="text-bounds" title="Digit-filtered text with bounds" value="1" min={1} max={5000} regExp={/[^0-9]/g} />
+      <FieldExample field={Input} name="bounds" title="Numeric bounds" type="number" value="1" min={1} max={5000} delayDebounce={300} />
+    </>
+  ),
 };
