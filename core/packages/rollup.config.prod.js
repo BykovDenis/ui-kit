@@ -10,7 +10,7 @@ import pkg from './package.json' with { type: 'json' };
 // published @dbykov-ui-kit/core tarball, so '../../<name>/dist/index.js' resolves
 // both in the workspace and in the consumer's node_modules.
 const UI_KIT_SCOPE = '@dbykov-ui-kit/';
-const EXTERNALS = ['react', 'react-dom', 'styled-components'];
+const EXTERNALS = ['react', 'react-dom', 'styled-components', '@floating-ui/react'];
 
 const isExternal = (id) => EXTERNALS.includes(id) || id.startsWith(UI_KIT_SCOPE);
 

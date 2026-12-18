@@ -51,6 +51,7 @@
   },
   "dependencies": {
     "@emotion/is-prop-valid": "1.4.0",
+    "@floating-ui/react": "0.26.28",
     "dayjs": "1.11.19",
     "styled-components": "6.4.0",
     "use-debounce": "10.0.3",

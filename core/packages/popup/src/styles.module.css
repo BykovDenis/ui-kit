@@ -1,13 +1,12 @@
-.popup-container {
+.anchor {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    height: 0;
+    inset: 0;
+    pointer-events: none;
 }
 
 .popup {
+    box-sizing: border-box;
+    overflow: auto;
     min-height: 5px;
-    position: absolute;
-    z-index: 2147483647;
+    outline: none;
 }

@@ -24,7 +24,6 @@ import ToggleContainer from './toggle-container';
 import LabelContainer from './label-container.styled';
 import MultiSelectContainerStyled from './multi-select-container.styled';
 import {
-  KEY_ESCAPE,
   TAG_NAME_BUTTON,
   TAG_NAME_DIV,
   TAG_NAME_INPUT,
@@ -33,7 +32,7 @@ import {
   TAG_NAME_SVG,
 } from '../../constants';
 import MultiSelectVariant from '../enums/multi-select-variant';
-import KeyCode from '../../enums/key-code';
+import { onKeyUpEscapeEventHandler } from '../../helpers/on-key-up-event-handler';
 import { BUTTON_MULTI_SELECT_CONTAINER, BUTTON_TOGGLE_NAME } from './constants';
 import { getIsClient } from '../../utilities/ssr/get-is-client';
 import { Portal } from '../../portal';
@@ -119,9 +118,7 @@ const MultiSelectString: React.FunctionComponent<PropsWithChildren<TMultiSelect>
   };
 
   const onKeyUp = (evt: any) => {
-    if (evt.keyCode === KeyCode.Escape || evt.code === KEY_ESCAPE || evt.key === KEY_ESCAPE) {
-      onListItemsCloseByKey();
-    }
+    onKeyUpEscapeEventHandler(evt, onListItemsCloseByKey);
   };
   useEffect(() => {
     const elementsFromLocaleStorage: Set<string> = isUseLocaleStorage
@@ -262,12 +259,6 @@ const MultiSelectString: React.FunctionComponent<PropsWithChildren<TMultiSelect>
         ) {
           setExpanded(!isExpanded);
         }
-      }
-    };
-
-    const onKeyUp = (evt: any) => {
-      if (evt.keyCode === KeyCode.Escape || evt.code === KEY_ESCAPE || evt.key === KEY_ESCAPE) {
-        onListItemsCloseByKey();
       }
     };
 

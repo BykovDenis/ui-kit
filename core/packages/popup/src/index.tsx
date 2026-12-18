@@ -1,105 +1,170 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  autoUpdate,
+  flip,
+  FloatingFocusManager,
+  FloatingNode,
+  FloatingPortal,
+  FloatingTree,
+  hide,
+  offset,
+  PanelContext,
+  shift,
+  size,
+  useFloating,
+  useFloatingNodeId,
+  useFloatingParentNodeId,
+  usePanel,
+} from '@dbykov-ui-kit/floating';
+import { useTheme } from '@dbykov-ui-kit/styles';
+import { DEFAULT_POPUP_Z_INDEX } from '../../constants';
+import getMeasureValue from '../../helpers/get-measure-value';
+import type PopupProps from '../types/popup-props';
+import type { PopupCloseReason } from '../types/popup-props';
 import styles from './styles.module.css';
 
-import { useEffect, useRef, useState } from 'react';
+export type { PopupProps };
+export type { PopupPlacement } from '../../types/popup-settings';
+export type { PopupCloseReason } from '../types/popup-props';
 
-import type ITheme from '../../styles/types/itheme';
-import type PopupProps from '../types/popup-props';
-import getMeasureValue from '../../helpers/get-measure-value';
-import { Portal } from '../../portal';
-import { useTheme } from '@dbykov-ui-kit/styles';
-
-const Popup: React.FunctionComponent<PopupProps> = (props: PopupProps) => {
-  const [isInitialized, setIsInitialized] = useState<boolean>(false);
-  const [top, setTop] = useState<number>(0);
-  const [left, setLeft] = useState<number>(0);
-  const [width, setWidth] = useState<number>(0);
+function OpenPopup(props: PopupProps) {
   const theme = useTheme();
+  const defaults = theme.components?.Popup;
+  const marker = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const { anchorRef, width, autoFocus = true } = props;
+  const nodeId = useFloatingNodeId();
 
-  const refPortal = useRef<HTMLDivElement | null>(null);
-  const refPopup = useRef<HTMLDivElement | null>(null);
-  const refPreviouslyFocused = useRef<HTMLElement | null>(null);
+  const syncAnchor = useCallback(() => {
+    const node = (anchorRef ?? marker).current;
+    const next = node?.isConnected ? node : null;
+    if (anchor !== next) setAnchor(next);
+  }, [anchorRef, anchor]);
 
-  const initialCoordinated = () => {
-    if (typeof window === 'undefined' || !refPortal.current) {
-      return;
-    }
-    const clientRectPosition: any = refPortal.current.getBoundingClientRect();
-    if (clientRectPosition) {
-      setTop(clientRectPosition.bottom + window.scrollY);
-      setLeft(clientRectPosition.left);
-      setWidth(clientRectPosition.width);
-    }
-  };
+  useLayoutEffect(() => syncAnchor());
 
+  // A sibling can replace a node or transfer a ref without rendering Popup.
   useEffect(() => {
-    initialCoordinated();
-  }, []);
-
-  useEffect(() => {
-    if (props.isOpen) {
-      setIsInitialized(true);
-      initialCoordinated();
-    }
-  }, [props.isOpen]);
-
-  const isPopupVisible: boolean = isInitialized && props.isOpen;
-
-  // focus moves into the dialog while it is open and returns to the opener
-  // when it closes; Escape asks the owner to close via onClose
-  useEffect(() => {
-    if (!isPopupVisible) {
-      return undefined;
-    }
-    refPreviouslyFocused.current = (document.activeElement as HTMLElement) ?? null;
-    refPopup.current?.focus?.();
-    const onKeyUp = (evt: KeyboardEvent) => {
-      if (evt.key === 'Escape' && props.onClose) {
-        props.onClose();
-      }
-    };
-    document.addEventListener('keyup', onKeyUp);
+    if (!anchorRef) return;
+    const observer = new MutationObserver(syncAnchor);
+    observer.observe(document.body, { childList: true, subtree: true });
+    const afterInteraction = () => queueMicrotask(syncAnchor);
+    document.addEventListener('click', afterInteraction);
+    document.addEventListener('keyup', afterInteraction);
     return () => {
-      document.removeEventListener('keyup', onKeyUp);
-      refPreviouslyFocused.current?.focus?.();
+      observer.disconnect();
+      document.removeEventListener('click', afterInteraction);
+      document.removeEventListener('keyup', afterInteraction);
     };
-  }, [isPopupVisible]);
+  }, [anchorRef, syncAnchor]);
 
-  const componentThemed: any = (theme: ITheme) => {
-    // plain JSX value, not a nested component: a component type created
-    // inside render is new on every pass, so React unmounted and remounted
-    // the popup content on each parent state update
-    const popupPortal = (
-      <Portal>
-        <div
-          className={styles.popup}
-          role="dialog"
-          aria-label={props['aria-label']}
-          aria-labelledby={props['aria-labelledby']}
-          ref={refPopup}
-          tabIndex={-1}
-          style={{
-            top,
-            left,
-            width: props?.width ? getMeasureValue(props?.width) : width,
-            backgroundColor: theme.mainBackgroundColor,
-            zIndex: props?.zIndex || 2147483647,
-            outline: 'none',
-          }}
-        >
-          {props.children}
-        </div>
-      </Portal>
-    );
-
-    return (
-      <div ref={refPortal} className={styles['popup-container']}>
-        {isPopupVisible ? popupPortal : null}
-      </div>
-    );
+  const request = (reason: PopupCloseReason) => {
+    if (props.onCloseRequest) props.onCloseRequest(reason);
+    else props.onClose?.();
   };
 
+  const { context, refs, elements, floatingStyles, middlewareData } = useFloating({
+    nodeId,
+    open: true,
+    elements: { reference: anchor },
+    placement: props.placement ?? defaults?.placement ?? 'bottom-start',
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      offset(props.offset ?? defaults?.offset ?? 2),
+      flip(),
+      shift(),
+      size(
+        {
+          apply({ availableWidth, availableHeight, elements, rects }) {
+            Object.assign(elements.floating.style, {
+              width: getMeasureValue(width ?? rects.reference.width),
+              maxWidth: Math.max(0, availableWidth) + 'px',
+              maxHeight: Math.max(0, availableHeight) + 'px',
+            });
+          },
+        },
+        [width]
+      ),
+      hide(),
+    ],
+  });
+  const { position, top, left, transform, willChange } = floatingStyles;
+  const { floating } = elements;
+  const container = marker.current?.offsetParent || marker.current?.parentElement;
+  const implicitAnchor =
+    container instanceof HTMLElement && container !== document.body && container.getAttribute('role') !== 'dialog'
+      ? container
+      : anchor;
+  const clipped =
+    !anchor ||
+    (!!middlewareData.hide?.referenceHidden && anchor.ownerDocument.documentElement.getClientRects().length > 0);
+  const owner = usePanel(
+    floating,
+    () => (anchorRef ? anchorRef.current : implicitAnchor),
+    clipped,
+    () => {
+      if (props.closeOnEscape ?? defaults?.closeOnEscape ?? true) request('escape');
+    },
+    (props.closeOnOutsideClick ?? defaults?.closeOnOutsideClick) ? () => request('outside-click') : undefined
+  );
+  const { hidden } = owner;
+  const opener = useRef<HTMLElement | null>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!floating) return;
+    const active = floating.ownerDocument.activeElement;
+    if (hidden) {
+      if (active instanceof HTMLElement && floating.contains(active)) active.blur();
+    } else if (!opened.current) {
+      opened.current = true;
+      opener.current = active instanceof HTMLElement ? active : null;
+      if (autoFocus) floating.focus({ preventScroll: true });
+    }
+  }, [floating, hidden, autoFocus]);
 
-  return componentThemed(theme);
+  return (
+    <FloatingNode id={nodeId}>
+      {!anchorRef && <div ref={marker} className={styles.anchor} />}
+      <FloatingPortal>
+        <FloatingFocusManager
+          context={context}
+          modal={false}
+          closeOnFocusOut={false}
+          initialFocus={-1}
+          returnFocus={opener}
+        >
+          <div
+            className={styles.popup}
+            role="dialog"
+            aria-label={props['aria-label']}
+            aria-labelledby={props['aria-labelledby']}
+            ref={refs.setFloating}
+            tabIndex={-1}
+            style={{
+              position,
+              top,
+              left,
+              transform,
+              willChange,
+              visibility: hidden ? 'hidden' : undefined,
+              width,
+              backgroundColor: theme.mainBackgroundColor,
+              zIndex: props.zIndex ?? DEFAULT_POPUP_Z_INDEX,
+            }}
+          >
+            <PanelContext.Provider value={owner}>{props.children}</PanelContext.Provider>
+          </div>
+        </FloatingFocusManager>
+      </FloatingPortal>
+    </FloatingNode>
+  );
+}
+
+const Popup: React.FunctionComponent<PopupProps> = (props) => {
+  const parentId = useFloatingParentNodeId();
+  if (!props.isOpen || typeof document === 'undefined') return null;
+  const content = <OpenPopup {...props} />;
+  return parentId == null ? <FloatingTree>{content}</FloatingTree> : content;
 };
 
 export default Popup;

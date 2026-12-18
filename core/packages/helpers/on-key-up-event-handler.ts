@@ -2,7 +2,7 @@ import { KEY_ENTER, KEY_ESCAPE } from '../constants';
 import KeyCode from '../enums/key-code';
 
 function onKeyUpEscapeEventHandler(evt: any, cb?: () => void) {
-  if (evt.keyCode === KeyCode.Escape || evt.code === KEY_ESCAPE || evt.key === KEY_ESCAPE) {
+  if (evt.key === 'Escape' || evt.keyCode === KeyCode.Escape || evt.code === KEY_ESCAPE || evt.key === KEY_ESCAPE) {
     cb?.();
   }
 }
