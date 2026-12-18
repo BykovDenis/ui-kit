@@ -1,3 +1,4 @@
+import { CommonFieldExamples } from '../../.storybook/examples/field-example';
 import type { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
 
@@ -116,4 +117,8 @@ export const DarkTheme: Story = {
 
     return <Controlled />;
   },
+};
+
+export const Interactive: Story = {
+  render: () => <CommonFieldExamples field={TextField} labeled />,
 };

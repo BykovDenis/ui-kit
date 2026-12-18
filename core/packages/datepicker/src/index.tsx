@@ -210,8 +210,14 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
     setIsFocus(true);
   };
 
+  const editable = !props.readOnly && !props.disabled;
+
+  useEffect(() => {
+    if (!editable) setIsVisibleList(false);
+  }, [editable]);
+
   const onInputClick = () => {
-    setIsVisibleList(!isVisibleList);
+    if (editable) setIsVisibleList(!isVisibleList);
   };
 
   const onCalendarPanelToggle = (evt: any) => {
@@ -345,6 +351,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
   };
 
   const onBtnCurrentDateSetClick = (evt: any) => {
+    if (!editable) return;
     const element = evt.target;
     const idComponent: string = element?.dataset?.id ?? '';
     dateParsed?.setToday();
@@ -747,7 +754,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
                   className="delete-button"
                   hoverColor={hoverColor}
                   focusColor={focusColor}
-                  disabled={props?.disabled}
+                  disabled={!editable}
                   type="button"
                 >
                   <CrossIcon color={isFocus || isError ? focusColor : theme.palette.baseFontColor} />
@@ -760,7 +767,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
                 className="delete-button"
                 hoverColor={hoverColor}
                 focusColor={focusColor}
-                disabled={props?.disabled}
+                disabled={!editable}
                 variant="text"
                 type="button"
                 onClick={(evt: any) =>
@@ -777,7 +784,7 @@ const Datepicker: React.FunctionComponent<IDatepicker> = (props: IDatepicker) =>
             )}
           </FormControl>
         </DatepickerHeader>
-        {isVisibleList && (dateParsed!.checkIsValidDate() || !value) && datepickerDatesContainerPortal}
+        {editable && isVisibleList && (dateParsed!.checkIsValidDate() || !value) && datepickerDatesContainerPortal}
       </DatepickerContainerStyled>
     );
   };
