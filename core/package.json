@@ -17,6 +17,7 @@
     "build-packages": "sh ./build.sh",
     "install-packages": "npm i && cd packages && npm i && cd .. && ./build.sh",
     "clean": "rm -rf node_modules && rm -rf packages/node_modules && rm -rf packages/*/node_modules && rm -rf packages/dist && rm -rf packages/*/dist",
+    "lint-floating": "eslint --config eslint.floating.mjs packages",
     "lint-package": "node validate-packages.js"
   },
   "repository": {

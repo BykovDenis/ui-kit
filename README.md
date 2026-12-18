@@ -19,7 +19,7 @@ npm install @dbykov-ui-kit/core
 npm install @dbykov-ui-kit/icon
 ```
 
-## ⚡ Usage
+## ⚡ Usage 
 
 Import components
 

@@ -21,3 +21,4 @@ export const TAG_NAME_INPUT = 'INPUT';
 export const TAG_NAME_DIV = 'DIV';
 export const TAG_NAME_SVG = 'svg';
 export const TAG_NAME_PATH = 'path';
+export const DEFAULT_POPUP_Z_INDEX = 2147483647;

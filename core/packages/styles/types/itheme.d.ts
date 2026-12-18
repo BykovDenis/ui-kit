@@ -1,3 +1,4 @@
+import type { PopupSettings } from '../../types/popup-settings';
 import IPalette from './ipalette';
 import { TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT } from '../../constants';
 
@@ -21,6 +22,7 @@ interface ITheme {
   inactiveBackgroundColor: string;
   inactiveColor: string;
   components?: {
+    Popup?: PopupSettings;
     Select?: {
       textAlign?: TEXT_ALIGN_CENTER | TEXT_ALIGN_LEFT | TEXT_ALIGN_RIGHT;
     };
